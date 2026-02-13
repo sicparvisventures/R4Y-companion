@@ -47,8 +47,17 @@ export default function SetupApiPage() {
 
         // If there's an error (like RLS failure) or no profile, show org creation
         if (profileError) {
-          console.log('Profile fetch error (expected if no profile):', profileError.message)
-          setStep('org')
+          console.log('Profile fetch error:', profileError.message)
+          // Check if it's an RLS error or just no profile
+          if (profileError.code === 'PGRST116' || profileError.message.includes('No rows')) {
+            // No profile exists yet - show org creation
+            setStep('org')
+          } else {
+            // Other error - might be RLS or connection issue
+            console.error('Profile fetch error:', profileError)
+            setError('Failed to load profile. Please refresh the page.')
+            setStep('org')
+          }
         } else {
           const profileData = profile as { org_id: string | null } | null
           if (profileData?.org_id) {
@@ -60,6 +69,8 @@ export default function SetupApiPage() {
         }
       } catch (err) {
         console.error('Profile check error:', err)
+        setError('Failed to check profile. Please refresh the page.')
+        setStep('org')
       } finally {
         setCheckingProfile(false)
       }
@@ -101,10 +112,26 @@ export default function SetupApiPage() {
         })
 
         if (rpcError) {
-          throw rpcError
+          console.error('RPC error:', rpcError)
+          // If RPC fails, try manual approach as fallback
+          if (rpcError.message?.includes('function') || rpcError.message?.includes('does not exist')) {
+            setError('Database function not available. Please contact support or try again later.')
+            showError('Database function not available')
+          } else {
+            throw rpcError
+          }
+          return
+        }
+
+        if (!orgId) {
+          setError('Organization creation returned no ID. Please try again.')
+          showError('Failed to create organization')
+          return
         }
 
         showSuccess('Organization created!')
+        // Wait a moment for database to sync
+        await new Promise(resolve => setTimeout(resolve, 500))
         setHasOrg(true)
         setStep('credentials')
         return

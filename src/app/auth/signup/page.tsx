@@ -128,22 +128,54 @@ function SignUpForm() {
       }
 
       // Create organization and profile
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error: orgError } = await (supabase.rpc as any)('create_organization_with_profile', {
-        org_name: validated.organizationName,
-        user_id: authData.user.id,
-        user_email: validated.email,
-        user_full_name: validated.fullName,
-      })
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { data: orgId, error: orgError } = await (supabase.rpc as any)('create_organization_with_profile', {
+          org_name: validated.organizationName,
+          user_id: authData.user.id,
+          user_email: validated.email,
+          user_full_name: validated.fullName,
+        })
 
-      if (orgError) {
-        setError(orgError.message)
+        if (orgError) {
+          console.error('Organization creation error:', orgError)
+          setError(orgError.message || 'Failed to create organization. Please try again.')
+          setLoading(false)
+          return
+        }
+
+        if (!orgId) {
+          console.error('Organization creation returned no ID')
+          setError('Failed to create organization. Please try again.')
+          setLoading(false)
+          return
+        }
+
+        // Verify the profile was created correctly
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        
+        const { data: profile, error: profileCheckError } = await supabase
+          .from('profiles')
+          .select('org_id')
+          .eq('id', authData.user.id)
+          .single()
+
+        if (profileCheckError || !profile?.org_id) {
+          console.error('Profile verification failed:', profileCheckError)
+          setError('Organization created but profile verification failed. Please contact support.')
+          setLoading(false)
+          return
+        }
+
+        // Redirect to API setup page for new organizations
+        router.push('/setup-api')
+        router.refresh()
+      } catch (rpcError) {
+        console.error('RPC call failed:', rpcError)
+        setError(rpcError instanceof Error ? rpcError.message : 'Failed to create organization. Please try again.')
+        setLoading(false)
         return
       }
-
-      // Redirect to API setup page for new organizations
-      router.push('/setup-api')
-      router.refresh()
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message)
