@@ -1,0 +1,52 @@
+# LPQ Inventory PWA - Rules
+
+## Tech Stack
+- Framework: Next.js 14 (App Router)
+- Language: TypeScript
+- Database/Auth: Supabase
+- Styling: Tailwind CSS (Mobile-first)
+- AI: Groq SDK (Llama 3), Tavily API
+- Icons: Lucide React (Functional only)
+
+## Design System (LPQ Coral 2.0)
+**Complete design system documentation: See `DESIGN_SYSTEM.md`**
+
+Quick reference:
+- Accent Color: #FF5A5F (Primary Coral)
+- Background Color: #F7F7F9
+- Card Color: #FFFFFF with rounded-[16px] and 1px border #E5E5E5
+- Text: Primary #111111, Secondary #555555
+- Status Colors: Success #22C55E, Warning #F59E0B, Error #EF4444
+- Radius: 12px (Standard), 16px (Cards/Large)
+- Interaction: No emojis. No excessive icons. Use subtle transitions (Framer Motion).
+- Layout: Mobile-first. Bottom navigation bar. Dynamic Island for status updates.
+
+**When building UI components, always reference `DESIGN_SYSTEM.md` for complete specifications including:**
+- Full color palette with opacity variants
+- Typography scale and usage
+- Spacing system
+- Component patterns (buttons, inputs, cards, etc.)
+- Animation guidelines
+- iOS-specific patterns
+- Accessibility requirements
+
+## Data Policy
+- No mock data in production views. Always fetch from Supabase.
+- Use Skeleton loaders (shimmer effect) for loading states.
+- Demo mode (/demo routes) can use mock data for testing.
+
+## API Documentation Context
+- Syrve API v1: https://api-eu.syrve.live/docs
+- HAVI: Custom REST API integration
+
+## Coding Standards
+- Use Server Components by default.
+- Use Zod for schema validation.
+- Supabase logic must be handled via Server Actions or a dedicated client lib.
+- API adapters for Syrve and Havi must be modular and typed.
+- Error handling must be reflected in the Dynamic Island component.
+- All product lists must show skeleton loaders while fetching.
+- Cards must use bg-surface, rounded-card (16px), border border-border.
+
+
+

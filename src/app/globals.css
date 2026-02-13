@@ -1,0 +1,225 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Enable smooth scrolling */
+    scroll-behavior: smooth;
+    /* Prevent text size adjustment on orientation change */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-primary font-sans;
+    min-height: 100dvh;
+    overscroll-behavior: none;
+    /* Prevent pull-to-refresh in PWA */
+    overscroll-behavior-y: contain;
+    /* Enable touch momentum scrolling on iOS */
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Prevent horizontal scroll, allow vertical */
+  html {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  
+  body {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /* Safe area insets for notched devices (iPhone X+, Dynamic Island) */
+  :root {
+    --safe-area-top: env(safe-area-inset-top, 0px);
+    --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-area-left: env(safe-area-inset-left, 0px);
+    --safe-area-right: env(safe-area-inset-right, 0px);
+    
+    /* Bottom nav height including safe area */
+    --bottom-nav-height: calc(64px + var(--safe-area-bottom));
+    /* Top island height including safe area */
+    --island-height: calc(48px + var(--safe-area-top));
+  }
+
+  /* PWA standalone mode adjustments - only on mobile */
+  @media all and (display-mode: standalone) {
+    @media (max-width: 768px) {
+      body {
+        /* Prevent overscroll bounce in PWA on mobile */
+        overscroll-behavior: none;
+        /* Ensure proper viewport in PWA mode */
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      /* Main scrollable content area */
+      main {
+        height: calc(100dvh - 56px - 64px); /* Account for island and nav */
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  }
+
+  /* iOS-specific touch handling */
+  * {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+
+  /* Allow text selection on inputs */
+  input, textarea {
+    -webkit-touch-callout: default;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  /* Prevent zoom on input focus (iOS) */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+@layer components {
+  /* Safe area padding utilities */
+  .safe-top {
+    padding-top: var(--safe-area-top);
+  }
+
+  .safe-bottom {
+    padding-bottom: var(--safe-area-bottom);
+  }
+
+  .safe-left {
+    padding-left: var(--safe-area-left);
+  }
+
+  .safe-right {
+    padding-right: var(--safe-area-right);
+  }
+
+  .safe-x {
+    padding-left: var(--safe-area-left);
+    padding-right: var(--safe-area-right);
+  }
+
+  .safe-y {
+    padding-top: var(--safe-area-top);
+    padding-bottom: var(--safe-area-bottom);
+  }
+
+  .safe-all {
+    padding-top: var(--safe-area-top);
+    padding-bottom: var(--safe-area-bottom);
+    padding-left: var(--safe-area-left);
+    padding-right: var(--safe-area-right);
+  }
+
+  /* Bottom navigation safe area container */
+  .bottom-nav-container {
+    padding-bottom: var(--safe-area-bottom);
+    /* Ensure it sits above the iOS home bar */
+    height: var(--bottom-nav-height);
+  }
+
+  /* Content padding to account for fixed elements */
+  .content-safe {
+    padding-top: var(--island-height);
+    padding-bottom: var(--bottom-nav-height);
+  }
+
+  /* iOS-style button press state */
+  .ios-press {
+    @apply active:scale-[0.97] active:opacity-80 transition-all duration-100;
+  }
+
+  /* iOS-style card shadow */
+  .ios-card {
+    @apply bg-surface rounded-card border border-border;
+    box-shadow: 
+      0 1px 3px rgba(0, 0, 0, 0.04),
+      0 4px 12px rgba(0, 0, 0, 0.03);
+  }
+
+  /* iOS-style elevated element */
+  .ios-elevated {
+    box-shadow: 
+      0 2px 8px rgba(0, 0, 0, 0.08),
+      0 8px 24px rgba(0, 0, 0, 0.06);
+  }
+}
+
+@layer utilities {
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Touch action for better mobile UX */
+  .touch-pan-y {
+    touch-action: pan-y;
+  }
+
+  .touch-pan-x {
+    touch-action: pan-x;
+  }
+
+  .touch-none {
+    touch-action: none;
+  }
+
+  /* Momentum scrolling */
+  .scroll-momentum {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* GPU acceleration for smooth animations */
+  .gpu-accelerated {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+
+  /* Prevent text selection */
+  .no-select {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Allow text selection */
+  .allow-select {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  /* iOS squircle mask for app icons */
+  .squircle {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,0 C77.6,0 100,22.4 100,50 C100,77.6 77.6,100 50,100 C22.4,100 0,77.6 0,50 C0,22.4 22.4,0 50,0' fill='%23000'/%3E%3C/svg%3E");
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,0 C77.6,0 100,22.4 100,50 C100,77.6 77.6,100 50,100 C22.4,100 0,77.6 0,50 C0,22.4 22.4,0 50,0' fill='%23000'/%3E%3C/svg%3E");
+    mask-size: cover;
+    -webkit-mask-size: cover;
+  }
+
+  /* Safe area padding for top */
+  .pt-safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  /* Safe area padding for bottom */
+  .pb-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
